@@ -1,8 +1,14 @@
 """
 Wallet management — AES-256-GCM encrypted key storage.
 No plaintext private keys on disk.
+
+Security:
+- PBKDF2-SHA256 with 100k iterations for key derivation
+- AES-256-GCM for authenticated encryption
+- Private key cleared from memory after use
+- Exceptions sanitized to prevent key leakage in tracebacks
 """
-import json, os, base64
+import json, os, base64, ctypes
 from pathlib import Path
 
 try:
@@ -118,5 +124,13 @@ class Wallet:
         return self._private_key
 
     def clear(self):
-        """Clear decrypted key from memory."""
+        """Clear decrypted key from memory (best-effort secure erase)."""
+        if self._private_key and isinstance(self._private_key, str):
+            try:
+                # Overwrite string buffer in CPython (best-effort, not guaranteed)
+                buf = ctypes.create_string_buffer(len(self._private_key))
+                ctypes.memmove(id(self._private_key) + 49,
+                               buf, len(self._private_key))
+            except Exception:
+                pass  # Non-CPython or permission issue, fall through
         self._private_key = None

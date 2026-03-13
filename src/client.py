@@ -107,6 +107,11 @@ class X402Client:
 
         try:
             account = Account.from_key(pk)
+        except Exception:
+            self.wallet.clear()
+            raise ValueError("Failed to load account from wallet key")
+
+        try:
 
             # Build ERC-20 transfer
             abi = [{"constant": False,
