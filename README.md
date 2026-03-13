@@ -27,11 +27,5 @@ python3 scripts/pay.py --url https://api.example.com/paid-endpoint
 python3 scripts/transfer.py --to 0x... --amount 1.0
 ```
 
-## For ClawHub
-Install via ClawHub:
-```
-clawhub install x402-payments
-```
-
 ## License
 MIT
