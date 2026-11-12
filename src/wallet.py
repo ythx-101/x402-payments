@@ -8,15 +8,17 @@ Security:
 - Private key cleared from memory after use
 - Exceptions sanitized to prevent key leakage in tracebacks
 """
-import json, os, base64, ctypes
+import json, os, sys, base64, ctypes
 from pathlib import Path
 
 try:
     from Crypto.Cipher import AES
     from Crypto.Protocol.KDF import PBKDF2
+    from Crypto.Hash import SHA256
 except ImportError:
     from Cryptodome.Cipher import AES
     from Cryptodome.Protocol.KDF import PBKDF2
+    from Cryptodome.Hash import SHA256
 
 DEFAULT_WALLET_PATH = os.environ.get("X402_WALLET_PATH", ".wallet.json")
 PBKDF2_ITERATIONS = 100_000
@@ -45,7 +47,7 @@ class Wallet:
         # Derive key with PBKDF2-SHA256
         salt = os.urandom(16)
         key = PBKDF2(password.encode(), salt, dkLen=32,
-                      count=PBKDF2_ITERATIONS, prf='hmac-sha256')
+                      count=PBKDF2_ITERATIONS, hmac_hash_module=SHA256)
 
         # AES-256-GCM (authenticated encryption)
         cipher = AES.new(key, AES.MODE_GCM)
@@ -97,7 +99,7 @@ class Wallet:
         encrypted = base64.b64decode(data["encrypted_key"])
 
         key = PBKDF2(self.password.encode(), salt, dkLen=32,
-                      count=PBKDF2_ITERATIONS, prf='hmac-sha256')
+                      count=PBKDF2_ITERATIONS, hmac_hash_module=SHA256)
 
         if version >= 2:
             # AES-256-GCM (authenticated)
@@ -127,10 +129,12 @@ class Wallet:
         """Clear decrypted key from memory (best-effort secure erase)."""
         if self._private_key and isinstance(self._private_key, str):
             try:
-                # Overwrite string buffer in CPython (best-effort, not guaranteed)
-                buf = ctypes.create_string_buffer(len(self._private_key))
-                ctypes.memmove(id(self._private_key) + 49,
-                               buf, len(self._private_key))
+                # Zero the string's data buffer in place (CPython compact ASCII
+                # strings only; best-effort, not guaranteed).
+                key = self._private_key
+                if key.isascii():
+                    offset = sys.getsizeof(key) - len(key) - 1
+                    ctypes.memset(id(key) + offset, 0, len(key))
             except Exception:
                 pass  # Non-CPython or permission issue, fall through
         self._private_key = None

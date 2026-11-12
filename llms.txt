@@ -1,0 +1,21 @@
+# x402-payments
+
+> x402-payments is an OpenClaw skill (Python) that lets AI agents pay for APIs on their own: when a server answers HTTP 402 Payment Required, it pays in USDC on Base from an encrypted local wallet, enforces a per-payment spending cap, and retries the request.
+
+> 为 AI Agent 打造的 x402 自主支付 Skill：遇到 HTTP 402 自动用 Base 链 USDC 付款，带加密钱包和单笔限额。
+
+- OpenClaw skill written in Python, with CLI scripts and a Python API
+- Pays in USDC on Base mainnet only (real money, no testnet mode)
+- Encrypted local wallet (AES-256-GCM + PBKDF2-SHA256)
+- Per-payment cap via `X402_MAX_AMOUNT` / `--max-amount`
+- Simplified x402 flow (direct on-chain transfer, tx hash in `X-PAYMENT`); may not work with standard x402 servers
+
+## Docs
+- [README.md](https://github.com/ythx-101/x402-payments/blob/master/README.md): overview, install, configuration, FAQ
+- [SKILL.md](https://github.com/ythx-101/x402-payments/blob/master/SKILL.md): skill instructions (Chinese)
+- [SECURITY.md](https://github.com/ythx-101/x402-payments/blob/master/SECURITY.md): security notes
+
+## Code
+- [src/client.py](https://github.com/ythx-101/x402-payments/blob/master/src/client.py): X402Client, 402 handling
+- [src/wallet.py](https://github.com/ythx-101/x402-payments/blob/master/src/wallet.py): encrypted wallet
+- [scripts/](https://github.com/ythx-101/x402-payments/tree/master/scripts): generate_wallet, balance, pay, transfer

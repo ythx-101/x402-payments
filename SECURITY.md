@@ -6,7 +6,7 @@ This skill manages private keys and signs real on-chain transactions (USDC on Ba
 
 ### Before you use it:
 
-1. **Start with testnet or small amounts.** Do not load your main wallet.
+1. **Start with small amounts.** This skill currently runs on Base mainnet only (no testnet mode). Use a dedicated wallet, not your main wallet.
 2. **Never share `.wallet.json`** — even though it's encrypted, treat it like a private key.
 3. **Use a strong password** (16+ chars, random). The wallet password is your last line of defense.
 4. **Don't run on shared/cloud machines** you don't fully control. Memory dumps or process inspection could expose decrypted keys.
